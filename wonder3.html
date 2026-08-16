@@ -1,0 +1,50 @@
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
+
+void main() {
+  runApp(const WondrousLuxeApp());
+}
+
+class WondrousLuxeApp extends StatelessWidget {
+  const WondrousLuxeApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Wondrous Luxe 360',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        brightness: Brightness.dark,
+        scaffoldBackgroundColor: const Color(0xFF0B0F19),
+        primaryColor: const Color(0xFFD4AF37),
+      ),
+      home: const DashboardScreen(),
+    );
+  }
+}
+
+class DashboardScreen extends StatefulWidget {
+  const DashboardScreen({super.key});
+
+  @override
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends State<DashboardScreen> {
+  final String baseUrl = "http://10.0.2.2:3000/api/v1";
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('WONDROUS LUXE 360', style: TextStyle(color: Color(0xFFD4AF37))),
+        centerTitle: true,
+        backgroundColor: Colors.black,
+      ),
+      body: const Center(
+        child: Text("Wondrous Luxe 360 Ready for Testing", style: TextStyle(color: Colors.white)),
+      ),
+    );
+  }
+}

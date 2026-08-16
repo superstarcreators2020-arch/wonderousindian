@@ -1,0 +1,94 @@
+const express = require('express');
+const cron = require('node-cron');
+const app = express();
+
+app.use(express.json());
+
+// ??-?????? ???????
+const usersDatabase = [];
+
+// AUTO-SEED: Top 10 Hidden System Reserve Nodes
+function seedSystemNodes() {
+  const systemReserveRoles = [
+    "Company Master Development Fund",
+    "Infrastructure & Server Maintenance Pool",
+    "Legal Contingency & Patent Protection",
+    "Global Leadership & Event Pool",
+    "CSR & Social Welfare Fund",
+    "Quick-Commerce Dark-Store Reserve 1",
+    "Quick-Commerce Dark-Store Reserve 2",
+    "Emergency Liquidity Reserve",
+    "Corporate Promotion Pool",
+    "Platform Operations Master Node"
+  ];
+
+  for (let i = 1; i <= 10; i++) {
+    usersDatabase.push({
+      userId: `W360-CORP-00${i}`,
+      fullName: systemReserveRoles[i - 1],
+      phone: "SYSTEM_INTERNAL",
+      isCompanyOwned: true,
+      isHiddenFromPublic: true,
+      role: "SYSTEM_RESERVE_NODE",
+      activeBadge: "AMBASSADOR",
+      joiningFee: 0,
+      binaryPlacement: "SYSTEM_ROOT",
+      wallets: { shopping: 0, bank: 0 },
+      createdTimestamp: new Date()
+    });
+  }
+}
+seedSystemNodes();
+
+// Payout Calculation Logic
+function calculateMasterPayout(grossCommission, isITRFiler, donationPercent = 0) {
+  const adminCharge = grossCommission * 0.05;
+  const taxableAmount = grossCommission - adminCharge;
+  const tdsRate = isITRFiler ? 0.05 : 0.20;
+  const tdsAmount = taxableAmount * tdsRate;
+  const postTaxAmount = taxableAmount - tdsAmount;
+  const donationAmount = postTaxAmount * (donationPercent / 100);
+  const finalPayable = postTaxAmount - donationAmount;
+
+  return {
+    grossCommission,
+    adminCharge: { rate: "5%", amount: adminCharge },
+    tds: { rate: `${tdsRate * 100}%`, amount: tdsAmount },
+    csrDonation: { percent: `${donationPercent}%`, amount: donationAmount },
+    finalNetPayable: finalPayable,
+    walletAllocation: {
+      directBankTransfer: finalPayable * 0.80,
+      eCommerceShoppingPass: finalPayable * 0.20
+    }
+  };
+}
+
+app.post('/api/v1/payout/generate', (req, res) => {
+  const { grossCommission, isITRFiler, donationPercent } = req.body;
+  const payoutData = calculateMasterPayout(grossCommission, isITRFiler, donationPercent || 0);
+  res.status(200).json({ success: true, payoutData });
+});
+
+app.get('/api/v1/transparency/live-dashboard', (req, res) => {
+  const publicAchievers = usersDatabase
+    .filter(u => !u.isHiddenFromPublic && u.activeBadge !== "FREE_TIER")
+    .map(u => ({ name: u.fullName, rank: u.activeBadge }));
+
+  res.status(200).json({
+    success: true,
+    totalBadgesSold: 116460,
+    verifiedAchievers: publicAchievers.length > 0 ? publicAchievers : [
+      { name: "Vikram Sharma", rank: "AMBASSADOR", earnings: "?2.56L+", location: "Delhi" }
+    ]
+  });
+});
+
+app.get('/api/v1/admin/master-ledger', (req, res) => {
+  res.status(200).json({
+    success: true,
+    systemNodes: usersDatabase.filter(u => u.isCompanyOwned)
+  });
+});
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => console.log(`Backend running on Port ${PORT}`));
